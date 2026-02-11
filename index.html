@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gitflow e Conventional Commits Interativo</title>
+    <!-- Carregamento do Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração do Tailwind para usar a fonte Inter e cores customizadas -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        :root {
+            --color-main: #3b82f6; /* blue-500 */
+            --color-develop: #22c55e; /* emerald-500 */
+            --color-feature: #f97316; /* orange-500 */
+            --color-release: #f59e0b; /* amber-500 */
+            --color-hotfix: #ef4444; /* red-500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* slate-100 */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto bg-white shadow-xl rounded-2xl overflow-hidden">
+        
+        <!-- Cabeçalho Principal -->
+        <header class="bg-gray-800 p-6 text-white">
+            <h1 class="text-3xl font-extrabold mb-1">Guia Interativo: Gitflow & Conventional Commits</h1>
+            <p class="text-gray-400">Simule o fluxo de trabalho e aprenda a escrever commits padronizados.</p>
+        </header>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Coluna 1: Simulação Gitflow (Status) -->
+            <div class="lg:col-span-1">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700 border-b pb-2">1. Status do Gitflow</h2>
+                
+                <div id="gitflow-status" class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-lg shadow-inner mb-6">
+                    <p class="font-semibold text-lg text-blue-700 mb-2">Branch Atual:</p>
+                    <div class="flex items-center space-x-2">
+                        <span id="current-branch-display" class="px-3 py-1 font-mono text-sm font-bold rounded-full bg-blue-200 text-blue-800">develop</span>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold mb-3 text-gray-700">Ações Gitflow:</h3>
+
+                <div class="space-y-3">
+                    <!-- Ações de Feature -->
+                    <button onclick="startFeature()" id="btn-start-feature" class="w-full text-left p-3 rounded-lg font-medium transition duration-200 bg-orange-100 hover:bg-orange-200 text-orange-800 border border-orange-300 flex justify-between items-center">
+                        <span>Iniciar Nova Feature</span>
+                        <span class="text-sm opacity-75">→ feature/...</span>
+                    </button>
+                    <button onclick="finishFeature()" id="btn-finish-feature" disabled class="w-full text-left p-3 rounded-lg font-medium transition duration-200 bg-gray-200 text-gray-500 border border-gray-300 flex justify-between items-center">
+                        <span>Finalizar Feature</span>
+                        <span class="text-sm opacity-75">→ develop</span>
+                    </button>
+
+                    <div class="h-px bg-gray-200 my-4"></div>
+
+                    <!-- Ações de Release -->
+                    <button onclick="startRelease()" id="btn-start-release" class="w-full text-left p-3 rounded-lg font-medium transition duration-200 bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 flex justify-between items-center">
+                        <span>Iniciar Nova Release (vX.Y.Z)</span>
+                        <span class="text-sm opacity-75">→ release/...</span>
+                    </button>
+                    <button onclick="finishRelease()" id="btn-finish-release" disabled class="w-full text-left p-3 rounded-lg font-medium transition duration-200 bg-gray-200 text-gray-500 border border-gray-300 flex justify-between items-center">
+                        <span>Finalizar Release</span>
+                        <span class="text-sm opacity-75">→ main & develop</span>
+                    </button>
+
+                    <div class="h-px bg-gray-200 my-4"></div>
+                    
+                    <!-- Ações de Hotfix -->
+                    <button onclick="startHotfix()" id="btn-start-hotfix" class="w-full text-left p-3 rounded-lg font-medium transition duration-200 bg-red-100 hover:bg-red-200 text-red-800 border border-red-300 flex justify-between items-center">
+                        <span>Iniciar Hotfix</span>
+                        <span class="text-sm opacity-75">→ hotfix/...</span>
+                    </button>
+                    <button onclick="finishHotfix()" id="btn-finish-hotfix" disabled class="w-full text-left p-3 rounded-lg font-medium transition duration-200 bg-gray-200 text-gray-500 border border-gray-300 flex justify-between items-center">
+                        <span>Finalizar Hotfix</span>
+                        <span class="text-sm opacity-75">→ main & develop</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Coluna 2: Conventional Commits Builder -->
+            <div class="lg:col-span-2">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700 border-b pb-2">2. Conventional Commits Builder</h2>
+                
+                <div class="bg-gray-50 p-5 rounded-xl shadow-lg">
+                    <p class="mb-4 text-gray-600">Estrutura: <code class="font-mono text-blue-600">tipo([escopo]): descrição</code></p>
+                    
+                    <!-- Formulário de Commit -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <!-- Tipo (Type) -->
+                        <div>
+                            <label for="commit-type" class="block text-sm font-medium text-gray-700">Tipo (Type) <span class="text-red-500">*</span></label>
+                            <select id="commit-type" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5">
+                                <option value="" disabled selected>Selecione um Tipo</option>
+                                <option value="feat">feat: Uma nova feature/funcionalidade</option>
+                                <option value="fix">fix: Uma correção de bug</option>
+                                <option value="docs">docs: Mudanças na documentação</option>
+                                <option value="style">style: Formatação (espaços, ponto e vírgula, etc.)</option>
+                                <option value="refactor">refactor: Refatoração de código sem mudar a funcionalidade</option>
+                                <option value="perf">perf: Mudança de código que melhora a performance</option>
+                                <option value="test">test: Adicionar ou corrigir testes</option>
+                                <option value="chore">chore: Tarefas de manutenção ou build (sem código produtivo)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Escopo (Scope) -->
+                        <div class="md:col-span-2">
+                            <label for="commit-scope" class="block text-sm font-medium text-gray-700">Escopo (Scope) (Opcional)</label>
+                            <input type="text" id="commit-scope" placeholder="Ex: login, carrinho, api" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5">
+                        </div>
+                    </div>
+
+                    <!-- Descrição (Subject) -->
+                    <div class="mb-4">
+                        <label for="commit-subject" class="block text-sm font-medium text-gray-700">Descrição/Assunto (Max 50 Caracteres) <span class="text-red-500">*</span></label>
+                        <input type="text" id="commit-subject" maxlength="50" placeholder="Ex: Adiciona validação de formulário de contato" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5">
+                    </div>
+
+                    <!-- Corpo (Body) -->
+                    <div class="mb-6">
+                        <label for="commit-body" class="block text-sm font-medium text-gray-700">Corpo do Commit (Body) (Opcional)</label>
+                        <textarea id="commit-body" rows="3" placeholder="Detalhes mais longos sobre o commit. Use linhas em branco para separar parágrafos. Inclua quebras de linhas manuais para melhor legibilidade." class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2.5"></textarea>
+                    </div>
+
+                    <!-- Botão Gerar -->
+                    <button onclick="generateCommit()" class="w-full bg-green-600 text-white p-3 rounded-lg font-bold hover:bg-green-700 transition duration-200">
+                        Gerar e Simular Commit
+                    </button>
+                    
+                    <!-- Mensagem de Erro/Alerta -->
+                    <p id="commit-error" class="text-red-600 mt-3 hidden font-medium"></p>
+                </div>
+
+                <!-- Preview do Commit -->
+                <div class="mt-6 bg-purple-50 p-5 rounded-xl border border-purple-300 shadow-lg">
+                    <h3 class="text-xl font-semibold mb-3 text-purple-800">Preview do Commit Gerado:</h3>
+                    <pre id="commit-preview" class="bg-gray-800 text-white p-3 rounded-md font-mono whitespace-pre-wrap text-sm">Nenhum commit gerado ainda.</pre>
+                </div>
+            </div>
+
+            <!-- Coluna 3: Histórico de Commits e Explicações -->
+            <div class="lg:col-span-3">
+                <hr class="my-6">
+                <h2 class="text-2xl font-bold mb-4 text-gray-700">3. Histórico e Explicações</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Histórico -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-700">Histórico de Commits (Simulado)</h3>
+                        <div id="commit-history" class="h-64 overflow-y-auto bg-white p-4 rounded-lg border border-gray-200 space-y-2">
+                            <p class="text-gray-500 text-sm">Nenhum commit simulado ainda. Comece a interagir!</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Explicações -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-3 text-gray-700">O que significa cada Branch?</h3>
+                        <ul class="space-y-3 text-gray-700">
+                            <li><strong style="color:var(--color-main);">main:</strong> Branch principal, sempre representa o código **PRONTO PARA PRODUÇÃO** e estável.</li>
+                            <li><strong style="color:var(--color-develop);">develop:</strong> Branch de integração, possui o histórico mais recente de desenvolvimento. É o ponto de partida para novas *features*.</li>
+                            <li><strong style="color:var(--color-feature);">feature/X:</strong> Ramifica de `develop`. Usada para desenvolver novas funcionalidades, isoladamente.</li>
+                            <li><strong style="color:var(--color-release);">release/X:</strong> Ramifica de `develop`. Usada para preparar uma nova versão. Apenas correções de bugs de última hora são permitidas aqui.</li>
+                            <li><strong style="color:var(--color-hotfix);">hotfix/X:</strong> Ramifica de `main`. Usada para corrigir bugs críticos em produção imediatamente.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script JavaScript -->
+    <script>
+        // Variáveis de estado global
+        let state = {
+            currentBranch: 'develop',
+            history: [],
+            featureCounter: 1,
+            releaseCounter: { major: 0, minor: 1, patch: 0 },
+            hotfixCounter: 1,
+        };
+        const branchDisplay = document.getElementById('current-branch-display');
+        const commitHistory = document.getElementById('commit-history');
+        const commitPreview = document.getElementById('commit-preview');
+        const commitError = document.getElementById('commit-error');
+
+        // Referências aos botões
+        const btnStartFeature = document.getElementById('btn-start-feature');
+        const btnFinishFeature = document.getElementById('btn-finish-feature');
+        const btnStartRelease = document.getElementById('btn-start-release');
+        const btnFinishRelease = document.getElementById('btn-finish-release');
+        const btnStartHotfix = document.getElementById('btn-start-hotfix');
+        const btnFinishHotfix = document.getElementById('btn-finish-hotfix');
+
+        // Função utilitária para obter a cor da branch
+        function getBranchColor(branchName) {
+            if (branchName.startsWith('feature')) return 'var(--color-feature)';
+            if (branchName.startsWith('release')) return 'var(--color-release)';
+            if (branchName.startsWith('hotfix')) return 'var(--color-hotfix)';
+            if (branchName === 'main') return 'var(--color-main)';
+            if (branchName === 'develop') return 'var(--color-develop)';
+            return 'gray-500';
+        }
+
+        // Função para atualizar o estado da interface
+        function updateUI() {
+            const currentBranch = state.currentBranch;
+
+            // 1. Atualizar o display da branch
+            branchDisplay.textContent = currentBranch;
+            const bgColor = getBranchColor(currentBranch);
+            
+            // Define o background e cor do texto (melhorando contraste)
+            let tailwindBgClass;
+            let tailwindTextColorClass;
+            if (currentBranch.startsWith('feature')) {
+                tailwindBgClass = 'bg-orange-200';
+                tailwindTextColorClass = 'text-orange-800';
+            } else if (currentBranch.startsWith('release')) {
+                tailwindBgClass = 'bg-amber-200';
+                tailwindTextColorClass = 'text-amber-800';
+            } else if (currentBranch.startsWith('hotfix')) {
+                tailwindBgClass = 'bg-red-200';
+                tailwindTextColorClass = 'text-red-800';
+            } else if (currentBranch === 'main') {
+                tailwindBgClass = 'bg-blue-300';
+                tailwindTextColorClass = 'text-blue-900';
+            } else { // develop
+                tailwindBgClass = 'bg-green-200';
+                tailwindTextColorClass = 'text-green-900';
+            }
+
+            // Remove classes antigas e adiciona novas
+            branchDisplay.className = branchDisplay.className.split(' ').filter(c => !c.startsWith('bg-') && !c.startsWith('text-')).join(' ');
+            branchDisplay.classList.add(tailwindBgClass, tailwindTextColorClass);
+
+
+            // 2. Atualizar o estado dos botões de ação do Gitflow
+            
+            // Por padrão, todos desabilitados, exceto começar feature/release/hotfix
+            [btnStartFeature, btnFinishFeature, btnStartRelease, btnFinishRelease, btnStartHotfix, btnFinishHotfix].forEach(btn => {
+                btn.disabled = true;
+                btn.classList.replace('bg-green-100', 'bg-gray-200');
+                btn.classList.replace('text-green-800', 'text-gray-500');
+                btn.classList.remove('hover:bg-green-200');
+
+                // Re-habilita e re-estiliza os botões apropriados
+                if (btn.id.startsWith('btn-start-') && currentBranch === 'develop') {
+                    if (btn.id.includes('feature')) {
+                        btnStartFeature.disabled = false;
+                        btnStartFeature.classList.replace('bg-gray-200', 'bg-orange-100');
+                        btnStartFeature.classList.replace('text-gray-500', 'text-orange-800');
+                        btnStartFeature.classList.add('hover:bg-orange-200');
+                    } else if (btn.id.includes('release')) {
+                        btnStartRelease.disabled = false;
+                        btnStartRelease.classList.replace('bg-gray-200', 'bg-amber-100');
+                        btnStartRelease.classList.replace('text-gray-500', 'text-amber-800');
+                        btnStartRelease.classList.add('hover:bg-amber-200');
+                    }
+                } else if (btn.id.startsWith('btn-start-') && currentBranch === 'main' && btn.id.includes('hotfix')) {
+                    btnStartHotfix.disabled = false;
+                    btnStartHotfix.classList.replace('bg-gray-200', 'bg-red-100');
+                    btnStartHotfix.classList.replace('text-gray-500', 'text-red-800');
+                    btnStartHotfix.classList.add('hover:bg-red-200');
+                }
+            });
+
+            // Habilitar finalizar ações específicas da branch atual
+            if (currentBranch.startsWith('feature')) {
+                btnFinishFeature.disabled = false;
+                btnFinishFeature.classList.replace('bg-gray-200', 'bg-orange-100');
+                btnFinishFeature.classList.replace('text-gray-500', 'text-orange-800');
+                btnFinishFeature.classList.add('hover:bg-orange-200');
+            } else if (currentBranch.startsWith('release')) {
+                btnFinishRelease.disabled = false;
+                btnFinishRelease.classList.replace('bg-gray-200', 'bg-amber-100');
+                btnFinishRelease.classList.replace('text-gray-500', 'text-amber-800');
+                btnFinishRelease.classList.add('hover:bg-amber-200');
+            } else if (currentBranch.startsWith('hotfix')) {
+                btnFinishHotfix.disabled = false;
+                btnFinishHotfix.classList.replace('bg-gray-200', 'bg-red-100');
+                btnFinishHotfix.classList.replace('text-gray-500', 'text-red-800');
+                btnFinishHotfix.classList.add('hover:bg-red-200');
+            }
+            
+            // 3. Atualizar o histórico
+            if (state.history.length === 0) {
+                commitHistory.innerHTML = '<p class="text-gray-500 text-sm">Nenhum commit simulado ainda. Comece a interagir!</p>';
+            } else {
+                commitHistory.innerHTML = state.history.map(item => `
+                    <div class="p-2 border rounded-md shadow-sm bg-white">
+                        <p class="text-xs text-gray-400 font-mono">#${item.id} em <strong style="color:${getBranchColor(item.branch)};">${item.branch}</strong></p>
+                        <pre class="text-xs font-mono whitespace-pre-wrap">${item.message}</pre>
+                    </div>
+                `).join('');
+                commitHistory.scrollTop = commitHistory.scrollHeight; // Scroll para o último
+            }
+        }
+
+        // --- Funções de Simulação Gitflow ---
+
+        function startFeature() {
+            state.currentBranch = `feature/f${state.featureCounter++}-nova-funcionalidade`;
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'develop', 
+                message: 'chore: Inicia a feature', 
+                type: 'SYSTEM'
+            });
+            updateUI();
+        }
+
+        function finishFeature() {
+            const oldBranch = state.currentBranch;
+            state.currentBranch = 'develop';
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'develop', 
+                message: `feat(merge): Finaliza a feature ${oldBranch.split('/')[1]}`, 
+                type: 'SYSTEM'
+            });
+            updateUI();
+        }
+
+        function startRelease() {
+            const version = `${state.releaseCounter.major}.${state.releaseCounter.minor}.${state.releaseCounter.patch}`;
+            state.currentBranch = `release/v${version}`;
+            state.releaseCounter.minor++; // Prepara para a próxima release
+            state.releaseCounter.patch = 0;
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'develop', 
+                message: `chore(release): Prepara release v${version}`, 
+                type: 'SYSTEM'
+            });
+            updateUI();
+        }
+
+        function finishRelease() {
+            const oldBranch = state.currentBranch;
+            // Simula merge para main e develop
+            
+            // Merge para Main (com tag)
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'main', 
+                message: `chore(merge): Merge da release ${oldBranch} para main\n\nBREAKING CHANGE: Nova versão estável lançada.`, 
+                type: 'SYSTEM'
+            });
+            
+            // Merge para Develop (mantendo o fluxo)
+            state.currentBranch = 'develop';
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'develop', 
+                message: `chore(merge): Merge da release ${oldBranch} para develop`, 
+                type: 'SYSTEM'
+            });
+            
+            updateUI();
+        }
+        
+        function startHotfix() {
+            // Em um sistema real, você faria checkout para main antes
+            state.currentBranch = `hotfix/h${state.hotfixCounter++}-bug-critico`;
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'main', 
+                message: 'fix(hotfix): Inicia correção de bug crítico', 
+                type: 'SYSTEM'
+            });
+            updateUI();
+        }
+        
+        function finishHotfix() {
+            const oldBranch = state.currentBranch;
+            // Simula merge para main e develop
+            
+            // Merge para Main (com tag)
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'main', 
+                message: `fix(merge): Finaliza e aplica hotfix ${oldBranch} em main`, 
+                type: 'SYSTEM'
+            });
+            
+            // Merge para Develop
+            state.currentBranch = 'develop';
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: 'develop', 
+                message: `fix(merge): Backport do hotfix ${oldBranch} para develop`, 
+                type: 'SYSTEM'
+            });
+            
+            updateUI();
+        }
+
+
+        // --- Funções de Conventional Commits ---
+
+        function generateCommit() {
+            const type = document.getElementById('commit-type').value;
+            const scope = document.getElementById('commit-scope').value.trim();
+            const subject = document.getElementById('commit-subject').value.trim();
+            const body = document.getElementById('commit-body').value.trim();
+
+            commitError.textContent = '';
+            commitError.classList.add('hidden');
+
+            // 1. Validação
+            if (!type) {
+                commitError.textContent = 'Erro: O Tipo (Type) é obrigatório.';
+                commitError.classList.remove('hidden');
+                return;
+            }
+            if (!subject) {
+                commitError.textContent = 'Erro: A Descrição/Assunto é obrigatória.';
+                commitError.classList.remove('hidden');
+                return;
+            }
+
+            // 2. Montar o cabeçalho (Header)
+            let header = `${type}`;
+            if (scope) {
+                header += `(${scope})`;
+            }
+            header += `: ${subject}`;
+
+            // 3. Montar a mensagem final
+            let fullMessage = header;
+            if (body) {
+                // Adiciona duas quebras de linha para separar o header do body
+                fullMessage += '\n\n' + body; 
+            }
+            
+            // 4. Exibir o preview
+            commitPreview.textContent = fullMessage;
+
+            // 5. Simular o commit no histórico
+            state.history.push({ 
+                id: state.history.length + 1, 
+                branch: state.currentBranch, 
+                message: fullMessage, 
+                type: 'USER'
+            });
+            
+            // 6. Limpar o formulário (exceto type, que é útil para commits sequenciais)
+            document.getElementById('commit-scope').value = '';
+            document.getElementById('commit-subject').value = '';
+            document.getElementById('commit-body').value = '';
+            
+            updateUI();
+
+            // Mensagem de sucesso temporária
+            const successMsg = document.createElement('p');
+            successMsg.className = 'text-sm text-green-600 font-semibold mt-3';
+            successMsg.textContent = `Commit simulado com sucesso na branch: ${state.currentBranch}`;
+            commitError.parentNode.insertBefore(successMsg, commitError.nextSibling);
+
+            setTimeout(() => successMsg.remove(), 3000);
+        }
+
+        // Inicializar a interface
+        window.onload = updateUI;
+    </script>
+</body>
+</html>
+
